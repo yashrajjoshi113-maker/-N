@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>For Nisha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Dancing+Script:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-deep:#0a0e27;
+  --navy-mid:#141a3d;
+  --indigo:#1e2350;
+  --rose-gold:#e8b4b8;
+  --soft-pink:#ffc1cc;
+  --lavender:#c9b6e4;
+  --cyan-glow:#9be8e0;
+  --white-glow:#fdf6f0;
+  --gold-hair:#e0c097;
+  --font-display:'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-script:'Dancing Script', 'Brush Script MT', cursive;
+  --font-body:'Cormorant Garamond', Georgia, serif;
+  --font-ui:'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --glass-bg: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.14);
+  --ease-soft: cubic-bezier(.19,1,.22,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--navy-deep);color:var(--white-glow);font-family:var(--font-body);overflow-x:hidden;min-height:100vh;cursor:default;}
+::selection{background:var(--rose-gold);color:var(--navy-deep);}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+}
+#bgCanvas{position:fixed; inset:0; width:100vw; height:100vh; z-index:0; display:block;}
+.grain{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.035; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+#scrollProgress{position:fixed; top:0; left:0; height:3px; width:0%;
+  background:linear-gradient(90deg,var(--rose-gold),var(--lavender),var(--cyan-glow));
+  z-index:999; box-shadow:0 0 12px var(--rose-gold); transition:width .05s linear;}
+
+/* LOADING SCREEN */
+#loadingScreen{position:fixed; inset:0; z-index:1000;
+  background:radial-gradient(ellipse at center, var(--navy-mid) 0%, var(--navy-deep) 75%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:24px; transition:opacity 1.6s var(--ease-soft), visibility 1.6s;}
+#loadingScreen.hidden{opacity:0; visibility:hidden; pointer-events:none;}
+.load-stars{position:absolute; inset:0; overflow:hidden;}
+.load-title{font-family:var(--font-display); font-style:italic; font-weight:500;
+  font-size:clamp(1.1rem,4vw,1.7rem); color:var(--white-glow); letter-spacing:0.02em; max-width:640px;
+  opacity:0; animation:loadFade 2s ease forwards .3s; text-shadow:0 0 30px rgba(232,180,184,0.4); position:relative; z-index:2;}
+.load-sub{margin-top:18px; font-family:var(--font-ui); font-weight:300; font-size:0.85rem;
+  letter-spacing:0.24em; text-transform:uppercase; color:var(--rose-gold);
+  opacity:0; animation:loadFade 2s ease forwards 1.4s; position:relative; z-index:2;}
+@keyframes loadFade{ to{opacity:1;} }
+.load-ring{width:46px; height:46px; margin-bottom:34px; border-radius:50%;
+  border:1px solid rgba(232,180,184,0.25); border-top-color:var(--rose-gold);
+  animation:spin 1.6s linear infinite, loadFade 1.5s ease forwards; position:relative; z-index:2;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* SECTION SCAFFOLDING */
+section{position:relative; z-index:2; min-height:100vh; width:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:min(14vh,120px) 6vw; text-align:center;}
+.eyebrow{font-family:var(--font-ui); font-weight:400; font-size:0.72rem; letter-spacing:0.34em;
+  text-transform:uppercase; color:var(--cyan-glow); opacity:0.75; margin-bottom:22px;}
+.reveal{opacity:0; transform:translateY(36px); filter:blur(6px);
+  transition:opacity 1.4s var(--ease-soft), transform 1.4s var(--ease-soft), filter 1.4s var(--ease-soft);}
+.reveal.in-view{opacity:1; transform:translateY(0); filter:blur(0);}
+.section-title{font-family:var(--font-display); font-weight:600; font-style:italic;
+  font-size:clamp(2.1rem,6vw,3.6rem); line-height:1.15;
+  background:linear-gradient(135deg,var(--white-glow) 20%, var(--rose-gold) 55%, var(--lavender) 90%);
+  -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:8px;}
+.divider{width:64px; height:1px; margin:26px auto 40px;
+  background:linear-gradient(90deg,transparent,var(--rose-gold),transparent); box-shadow:0 0 8px var(--rose-gold);}
+</style>
+</head>
+<style>
+/* ---------- SECTION 1 : GREETING ---------- */
+#s1{background:radial-gradient(ellipse at 50% 30%, rgba(30,35,80,0.4), transparent 60%);}
+.hero-name{font-family:var(--font-display); font-style:italic; font-weight:700;
+  font-size:clamp(2.8rem,10vw,5.6rem); letter-spacing:0.01em;
+  background:linear-gradient(135deg,var(--soft-pink),var(--rose-gold) 45%,var(--lavender) 85%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:0 0 60px rgba(255,193,204,0.25); margin-bottom:6px;}
+.hero-heart{display:inline-block; animation:heartbeat 2.2s ease-in-out infinite;}
+@keyframes heartbeat{0%,100%{transform:scale(1);}15%{transform:scale(1.18);}30%{transform:scale(1);}45%{transform:scale(1.12);}60%{transform:scale(1);}}
+.typewrite-block{max-width:620px; margin-top:36px;}
+.typewrite-line{font-family:var(--font-body); font-size:clamp(1.05rem,2.6vw,1.4rem); line-height:1.9;
+  font-style:italic; color:var(--white-glow); opacity:0.92; margin-bottom:14px;
+  min-height:1.9em;}
+.scroll-hint{position:absolute; bottom:32px; left:50%; transform:translateX(-50%);
+  font-family:var(--font-ui); font-size:0.68rem; letter-spacing:0.3em; text-transform:uppercase;
+  color:var(--rose-gold); opacity:0.6; display:flex; flex-direction:column; align-items:center; gap:8px;}
+.scroll-hint .line{width:1px; height:34px; background:linear-gradient(var(--rose-gold),transparent); animation:scrollLine 2s ease-in-out infinite;}
+@keyframes scrollLine{0%{opacity:0;transform:scaleY(0.4);}50%{opacity:1;transform:scaleY(1);}100%{opacity:0;transform:scaleY(0.4);}}
+
+/* ---------- TIMELINE (Section 2) ---------- */
+.timeline{max-width:680px; width:100%; display:flex; flex-direction:column; gap:52px; margin-top:20px; position:relative;}
+.timeline::before{content:'';position:absolute; left:calc(50% - 0.5px); top:8px; bottom:8px; width:1px;
+  background:linear-gradient(var(--rose-gold),var(--lavender),var(--cyan-glow)); opacity:0.35;}
+.tl-item{position:relative; padding:0 12px;}
+.tl-dot{width:9px; height:9px; border-radius:50%; background:var(--rose-gold); margin:0 auto 18px;
+  box-shadow:0 0 14px var(--rose-gold);}
+.tl-quote{font-family:var(--font-body); font-style:italic; font-size:clamp(1.1rem,2.8vw,1.55rem);
+  line-height:1.75; color:var(--white-glow); max-width:560px; margin:0 auto;}
+.tl-label{font-family:var(--font-ui); font-size:0.66rem; letter-spacing:0.28em; text-transform:uppercase;
+  color:var(--cyan-glow); opacity:0.65; margin-top:12px;}
+
+/* ---------- GLASS CARD / PARAGRAPH BLOCK ---------- */
+.glass-card{background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:26px;
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  padding:clamp(28px,5vw,56px); max-width:680px; width:100%;
+  box-shadow:0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+  position:relative; overflow:hidden;}
+.glass-card::before{content:''; position:absolute; top:-40%; left:-20%; width:60%; height:180%;
+  background:linear-gradient(120deg, rgba(255,255,255,0.09), transparent 60%);
+  transform:rotate(18deg); pointer-events:none;}
+.para{font-family:var(--font-body); font-size:clamp(1.02rem,2.4vw,1.3rem); line-height:1.95;
+  color:var(--white-glow); opacity:0.94; margin-bottom:18px;}
+.para:last-child{margin-bottom:0;}
+.para em{color:var(--rose-gold); font-style:italic;}
+
+/* ---------- MEMORY SKY (Section 5) ---------- */
+#memorySky{background:radial-gradient(ellipse at 50% 20%, rgba(30,25,70,0.5), transparent 65%);}
+.sky-wrap{position:relative; width:100%; max-width:900px; height:min(62vh,560px); margin-top:10px;
+  border-radius:28px; overflow:hidden; border:1px solid var(--glass-border);
+  background:radial-gradient(ellipse at 50% 40%, rgba(20,26,61,0.55), rgba(10,14,39,0.75));}
+#skyCanvas{width:100%; height:100%; display:block; cursor:pointer;}
+.sky-msg{position:absolute; left:50%; bottom:22px; transform:translateX(-50%); width:88%;
+  text-align:center; font-family:var(--font-body); font-style:italic; font-size:clamp(1rem,2.6vw,1.3rem);
+  color:var(--white-glow); opacity:0; transition:opacity 1s var(--ease-soft), transform 1s var(--ease-soft);
+  text-shadow:0 0 20px rgba(232,180,184,0.5); pointer-events:none;}
+.sky-msg.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+.sky-hint{margin-top:20px; font-family:var(--font-ui); font-size:0.72rem; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--cyan-glow); opacity:0.6;}
+
+/* ---------- HEART SECTION (Section 6) ---------- */
+#heartSection{background:radial-gradient(ellipse at 50% 45%, rgba(30,20,45,0.5), transparent 65%);}
+#heartCanvas{width:min(92vw,620px); height:min(92vw,460px); display:block; margin:0 auto;}
+.heart-caption{margin-top:26px; font-family:var(--font-script); font-size:clamp(1.4rem,4vw,2rem);
+  color:var(--rose-gold); line-height:1.6; opacity:0; transition:opacity 1.8s var(--ease-soft);}
+.heart-caption.show{opacity:1;}
+
+/* ---------- FINAL LETTER (Section 7) ---------- */
+#finalLetter{background:radial-gradient(ellipse at 50% 30%, rgba(40,30,20,0.25), transparent 60%);}
+.letter-paper{position:relative; max-width:640px; width:100%;
+  background:linear-gradient(160deg, rgba(253,246,240,0.05), rgba(253,246,240,0.02));
+  border:1px solid rgba(224,192,151,0.28); border-radius:6px;
+  padding:clamp(30px,6vw,64px) clamp(24px,5vw,56px);
+  box-shadow:0 20px 60px rgba(0,0,0,0.45), inset 0 0 60px rgba(224,192,151,0.05);
+}
+.letter-paper::before{content:''; position:absolute; inset:0; border-radius:6px; pointer-events:none;
+  background:repeating-linear-gradient(rgba(255,255,255,0.015) 0 1px, transparent 1px 34px);}
+.letter-flame{width:14px; height:20px; margin:0 auto 20px; position:relative;}
+.letter-sign{font-family:var(--font-script); font-size:clamp(1.5rem,4vw,2.1rem); color:var(--gold-hair);
+  margin-top:30px; text-align:right;}
+.letter-body p{font-family:var(--font-body); font-style:italic; font-size:clamp(1.02rem,2.4vw,1.28rem);
+  line-height:2; color:var(--white-glow); opacity:0.92; text-align:left; margin-bottom:18px;}
+
+/* ---------- FINAL CTA (Section 8) ---------- */
+.glow-btn{font-family:var(--font-ui); font-weight:500; font-size:0.95rem; letter-spacing:0.05em;
+  color:var(--navy-deep); background:linear-gradient(135deg,var(--rose-gold),var(--soft-pink));
+  border:none; padding:18px 44px; border-radius:999px; cursor:pointer; position:relative;
+  box-shadow:0 0 0 rgba(232,180,184,0.6); transition:transform .4s var(--ease-soft), box-shadow .4s var(--ease-soft);
+  overflow:hidden;}
+.glow-btn:hover{transform:translateY(-3px) scale(1.03); box-shadow:0 10px 40px rgba(232,180,184,0.5);}
+.glow-btn:active{transform:translateY(0) scale(0.98);}
+.glow-btn::after{content:''; position:absolute; inset:0; border-radius:999px;
+  box-shadow:0 0 0 0 rgba(232,180,184,0.5); animation:pulseRing 2.6s ease-out infinite;}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(232,180,184,0.45);}100%{box-shadow:0 0 0 26px rgba(232,180,184,0);}}
+.glass-btn{font-family:var(--font-ui); font-weight:400; font-size:0.88rem; letter-spacing:0.03em;
+  color:var(--white-glow); background:var(--glass-bg); border:1px solid var(--glass-border);
+  padding:14px 30px; border-radius:999px; cursor:pointer; backdrop-filter:blur(12px);
+  transition:all .35s var(--ease-soft); position:relative;}
+.glass-btn:hover{background:rgba(255,255,255,0.12); transform:translateY(-2px); border-color:var(--rose-gold);}
+.ripple{position:absolute; border-radius:50%; background:rgba(255,255,255,0.5); transform:scale(0);
+  animation:rippleAnim .7s ease-out forwards; pointer-events:none;}
+@keyframes rippleAnim{to{transform:scale(3.2); opacity:0;}}
+
+/* ---------- MODAL ---------- */
+#modalOverlay{position:fixed; inset:0; z-index:900; background:rgba(6,8,22,0.82);
+  backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:20px;
+  opacity:0; visibility:hidden; transition:opacity .6s var(--ease-soft), visibility .6s;}
+#modalOverlay.open{opacity:1; visibility:visible;}
+.modal-box{max-width:520px; width:100%; background:linear-gradient(165deg, rgba(30,35,80,0.55), rgba(10,14,39,0.75));
+  border:1px solid var(--glass-border); border-radius:26px; padding:clamp(30px,6vw,50px);
+  text-align:center; transform:translateY(24px) scale(0.96); transition:transform .6s var(--ease-soft);
+  box-shadow:0 30px 90px rgba(0,0,0,0.5);}
+#modalOverlay.open .modal-box{transform:translateY(0) scale(1);}
+.modal-text p{font-family:var(--font-body); font-style:italic; font-size:clamp(1.05rem,2.6vw,1.32rem);
+  line-height:2; color:var(--white-glow); margin-bottom:10px;}
+.modal-actions{display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-top:34px;}
+.smile-response{margin-top:22px; font-family:var(--font-script); font-size:1.5rem; color:var(--rose-gold);
+  opacity:0; transition:opacity 1s var(--ease-soft); min-height:1.6em;}
+.smile-response.show{opacity:1;}
+
+/* ---------- MISC ---------- */
+.quote-float{font-family:var(--font-script); font-size:clamp(1.1rem,3vw,1.5rem); color:var(--lavender);
+  opacity:0.85; max-width:520px; margin:34px auto 0;}
+footer{position:relative; z-index:2; text-align:center; padding:60px 20px 40px;
+  font-family:var(--font-ui); font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase;
+  color:rgba(253,246,240,0.35);}
+
+@media (max-width:640px){
+  section{padding:80px 6vw;}
+  .timeline::before{left:24px;}
+  .tl-item{padding-left:48px; text-align:left;}
+  .tl-dot{position:absolute; left:20px; top:6px; margin:0;}
+  .tl-quote,.tl-label{text-align:left; margin:0;}
+  .letter-body p{text-align:left;}
+}
+</style>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="grain"></div>
+<div id="scrollProgress"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loadingScreen">
+  <canvas class="load-stars" id="loadStarsCanvas"></canvas>
+  <div class="load-ring"></div>
+  <p class="load-title">"Some feelings are too real to fit inside a chat..."</p>
+  <p class="load-sub">Please stay for a moment</p>
+</div>
+
+<!-- ============================================================
+     SECTION 1 — GREETING
+     ============================================================ -->
+<section id="s1">
+  <p class="eyebrow reveal">a letter, not a request</p>
+  <h1 class="hero-name reveal">Hi Nisha <span class="hero-heart">❤️</span></h1>
+  <div class="typewrite-block">
+    <p class="typewrite-line" id="tw1"></p>
+    <p class="typewrite-line" id="tw2"></p>
+    <p class="typewrite-line" id="tw3"></p>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><span class="line"></span></div>
+</section>
+
+<!-- ============================================================
+     SECTION 2 — MY SIDE OF THE STORY
+     ============================================================ -->
+<section id="s2">
+  <p class="eyebrow reveal">chapter one</p>
+  <h2 class="section-title reveal">My Side Of The Story</h2>
+  <div class="divider reveal"></div>
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-quote">It wasn't your beauty that stayed with me. It was the kindness I kept discovering, again and again, in the smallest things you did.</p>
+      <p class="tl-label">what I noticed first</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-quote">Long before my heart chose you, my respect already had. I admired the way you carried yourself before I ever imagined carrying feelings for you.</p>
+      <p class="tl-label">respect, before anything else</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-quote">Somewhere between ordinary conversations, I found something I wasn't looking for: comfort. The kind that doesn't announce itself, it just quietly stays.</p>
+      <p class="tl-label">comfort, unannounced</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-quote">Some stories don't begin with fireworks. They begin with comfort... and quietly become the place your heart wants to stay.</p>
+      <p class="tl-label">how it became love</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-quote">I never let myself expect anything back. Expecting was never the point — noticing you was already enough of a gift.</p>
+      <p class="tl-label">never expecting</p>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <p class="tl-quote">All I ever wanted, through every quiet moment, was honesty — with you, and with myself. This page is simply that.</p>
+      <p class="tl-label">only ever honesty</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3 — I UNDERSTAND
+     ============================================================ -->
+<section id="s3">
+  <p class="eyebrow reveal">chapter two</p>
+  <h2 class="section-title reveal">I Understand</h2>
+  <div class="divider reveal"></div>
+  <div class="glass-card reveal">
+    <p class="para">I understand why faith can make certain paths difficult, and why some decisions were never fully yours to make alone. Life asks some people to weigh their heart against their duty, and that is never a small thing to carry.</p>
+    <p class="para">I understand the weight of family — the years of trust, the expectations quietly built long before either of us met, and the responsibilities that come with being someone's daughter, someone's hope.</p>
+    <p class="para">I understand tradition, even when I don't share it. Something doesn't need to be mine to hold to deserve my respect.</p>
+    <p class="para">I understand that difficult choices are rarely about what someone wants. They are about everyone a decision touches, not just the two people standing at its center.</p>
+    <p class="para"><em>I respect your beliefs. I respect your family. I respect your decisions.</em> Nothing I feel was ever meant to ask you to choose against any of it.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 4 — WHAT I REALLY WANTED
+     ============================================================ -->
+<section id="s4">
+  <p class="eyebrow reveal">chapter three</p>
+  <h2 class="section-title reveal">What I Really Wanted</h2>
+  <div class="divider reveal"></div>
+  <div class="glass-card reveal">
+    <p class="para">I never wanted to win anything. This was never a pursuit, and you were never something to be convinced.</p>
+    <p class="para">I never wanted to change you — not your beliefs, not your plans, not the life already being written around you. You were never a project for my feelings to fix.</p>
+    <p class="para">I only wanted one thing, simple and complete on its own: for you to know that somewhere, someone saw you clearly and cared about you genuinely — without asking for anything in return.</p>
+    <p class="para">That's a strange kind of gift, I know. It doesn't come wrapped in a promise, and it doesn't ask you to open it a certain way. It's just true, and now you know it.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 5 — INTERACTIVE MEMORY SKY
+     ============================================================ -->
+<section id="memorySky">
+  <p class="eyebrow reveal">chapter four</p>
+  <h2 class="section-title reveal">A Sky Of Small Memories</h2>
+  <div class="divider reveal"></div>
+  <div class="sky-wrap reveal">
+    <canvas id="skyCanvas"></canvas>
+    <p class="sky-msg" id="skyMsg"></p>
+  </div>
+  <p class="sky-hint reveal">tap a star</p>
+</section>
+
+<!-- ============================================================
+     SECTION 6 — HEART → BIRDS
+     ============================================================ -->
+<section id="heartSection">
+  <p class="eyebrow reveal">chapter five</p>
+  <h2 class="section-title reveal">Letting Go, Gently</h2>
+  <div class="divider reveal"></div>
+  <canvas id="heartCanvas" class="reveal"></canvas>
+  <p class="heart-caption" id="heartCaption">Sometimes love isn't holding on.<br>Sometimes love is quietly letting someone fly.</p>
+</section>
+
+<!-- ============================================================
+     SECTION 7 — FINAL LETTER
+     ============================================================ -->
+<section id="finalLetter">
+  <p class="eyebrow reveal">chapter six</p>
+  <h2 class="section-title reveal">The Final Letter</h2>
+  <div class="divider reveal"></div>
+  <canvas id="dustCanvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
+  <div class="letter-paper reveal">
+    <svg class="letter-flame" viewBox="0 0 14 20"><path id="flamePath" d="M7 0 C11 6 11 10 7 12 C3 10 3 6 7 0Z" fill="#e0c097"><animate attributeName="d" dur="1.6s" repeatCount="indefinite"
+      values="M7 0 C11 6 11 10 7 12 C3 10 3 6 7 0Z;M6 1 C11 7 10 11 7 13 C4 11 3 6 6 1Z;M7 0 C11 6 11 10 7 12 C3 10 3 6 7 0Z"/></path></svg>
+    <div class="letter-body">
+      <p>Dear Nisha,</p>
+      <p>If someday life becomes easier — if the timing that never quite lined up finally does, or the circumstances that stood between us quietly change — maybe our paths will cross again.</p>
+      <p>And if they do, I hope we can look back at this chapter and simply smile. Not with regret, not with what-ifs, but with the quiet gratitude of two people who once meant something real to each other.</p>
+      <p>Until then, I won't wait in a way that weighs on either of us. I'll simply carry on, the way you should too — fully, freely, without this letter ever becoming a burden you have to think about.</p>
+      <p>I sincerely pray that life gives you every happiness you deserve — in the family you build, the dreams you chase, and the peace you find along the way.</p>
+      <p>You never have to carry my feelings. I only wanted you to know they existed, honestly, and without condition.</p>
+    </div>
+    <p class="letter-sign">— with quiet love, always</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 8 — FINAL SCREEN
+     ============================================================ -->
+<section id="finalScreen">
+  <p class="eyebrow reveal">the last page</p>
+  <h2 class="section-title reveal">Before You Go</h2>
+  <div class="divider reveal"></div>
+  <p class="para reveal" style="max-width:520px;">That's the whole of it — nothing hidden, nothing left unsaid. There's just one small thing left.</p>
+  <button class="glow-btn reveal" id="openModalBtn" style="margin-top:34px;">One Last Thing</button>
+  <p class="quote-float reveal">"Thank you, simply, for being someone worth loving."</p>
+</section>
+
+<footer>made with quiet honesty, not expectation</footer>
+
+<!-- ============================================================
+     MODAL
+     ============================================================ -->
+<div id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-text">
+      <p>I don't need an answer today.</p>
+      <p>I don't want you to say something just because I feel deeply.</p>
+      <p>If your heart ever truly feels the same... you'll know.</p>
+      <p>And if it never does... thank you, for being someone worth loving.</p>
+      <p>Take care. Always. ❤️</p>
+    </div>
+    <div class="modal-actions">
+      <button class="glass-btn" id="smileBtn">Send a Smile 😊</button>
+      <button class="glass-btn" id="closeModalBtn">Close</button>
+    </div>
+    <p class="smile-response" id="smileResponse">Your smile is enough.</p>
+  </div>
+</div>
+<canvas id="fxCanvas" style="position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:950;"></canvas>
+
+<script>
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const rand = (a,b) => a + Math.random()*(b-a);
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================
+   LOADING SCREEN — tiny drifting stars + timed exit
+   ============================================================ */
+(function loadingStars(){
+  const canvas = $('#loadStarsCanvas');
+  const ctx = canvas.getContext('2d');
+  let w,h,stars=[];
+  function size(){ w=canvas.width=canvas.offsetWidth; h=canvas.height=canvas.offsetHeight; }
+  window.addEventListener('resize', size); size();
+  for(let i=0;i<70;i++) stars.push({x:rand(0,w),y:rand(0,h),r:rand(0.4,1.6),tw:rand(0,Math.PI*2),sp:rand(0.01,0.03)});
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    stars.forEach(s=>{
+      s.tw+=s.sp;
+      const a = 0.3+Math.abs(Math.sin(s.tw))*0.7;
+      ctx.beginPath();
+      ctx.fillStyle=`rgba(253,246,240,${a})`;
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fill();
+    });
+    if(!$('#loadingScreen').classList.contains('hidden')) requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+window.addEventListener('load', () => {
+  setTimeout(()=>{
+    $('#loadingScreen').classList.add('hidden');
+    document.body.style.overflow='auto';
+    startTypewriter();
+  }, 3400);
+});
+document.body.style.overflow='hidden';
+
+/* ============================================================
+   SCROLL PROGRESS BAR
+   ============================================================ */
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  $('#scrollProgress').style.width = pct + '%';
+}, {passive:true});
+
+/* ============================================================
+   REVEAL ON SCROLL
+   ============================================================ */
+const revealObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('in-view');
+      revealObserver.unobserve(e.target);
+    }
+  });
+},{threshold:0.18});
+$$('.reveal').forEach(el=>revealObserver.observe(el));
+
+/* ============================================================
+   TYPEWRITER — Section 1
+   ============================================================ */
+function typeLine(el, text, speed, cb){
+  let i=0;
+  (function step(){
+    if(i<=text.length){
+      el.textContent = text.slice(0,i);
+      i++;
+      setTimeout(step, speed);
+    } else if(cb) cb();
+  })();
+}
+function startTypewriter(){
+  const lines = [
+    "This website was never created to change your decision, or to convince you of anything.",
+    "Some feelings simply deserve honesty — spoken plainly, without asking for anything back.",
+    "And some words deserve a place more beautiful than a chat window."
+  ];
+  typeLine($('#tw1'), lines[0], 28, ()=>{
+    typeLine($('#tw2'), lines[1], 28, ()=>{
+      typeLine($('#tw3'), lines[2], 28);
+    });
+  });
+}
+</script>
+<script>
+/* ============================================================
+   CINEMATIC BACKGROUND — aurora, galaxy, stars, hearts,
+   fireflies, fog, constellations, light rays, mouse glow
+   ============================================================ */
+(function bg(){
+  const canvas = $('#bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let W,H, DPR = Math.min(window.devicePixelRatio||1, 2);
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W*DPR; canvas.height = H*DPR;
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  const docHeight = ()=>document.documentElement.scrollHeight;
+
+  /* --- mouse / touch glow --- */
+  let mouse = {x:W/2, y:H*0.3, active:false};
+  window.addEventListener('mousemove', e=>{mouse.x=e.clientX; mouse.y=e.clientY; mouse.active=true;});
+  window.addEventListener('touchmove', e=>{ if(e.touches[0]){mouse.x=e.touches[0].clientX; mouse.y=e.touches[0].clientY; mouse.active=true;} }, {passive:true});
+
+  /* --- starfield --- */
+  const STAR_COUNT = prefersReducedMotion ? 60 : 140;
+  const stars = Array.from({length:STAR_COUNT},()=>({
+    x:rand(0,W), y:rand(0,H), r:rand(0.4,1.8), tw:rand(0,Math.PI*2), sp:rand(0.006,0.02)
+  }));
+
+  /* --- constellations: fixed clusters with faint connecting lines --- */
+  const constellations = [];
+  for(let c=0;c<4;c++){
+    const cx=rand(W*0.1,W*0.9), cy=rand(H*0.1,H*0.6), pts=[];
+    const n = 4+Math.floor(rand(0,3));
+    for(let i=0;i<n;i++) pts.push({x:cx+rand(-70,70), y:cy+rand(-60,60)});
+    constellations.push(pts);
+  }
+
+  /* --- drifting particles: sparkles / fireflies / tiny hearts --- */
+  const PARTICLE_COUNT = prefersReducedMotion ? 20 : 46;
+  const kinds = ['spark','spark','spark','firefly','heart'];
+  const particles = Array.from({length:PARTICLE_COUNT},()=>spawnParticle());
+  function spawnParticle(){
+    return {
+      kind: kinds[Math.floor(rand(0,kinds.length))],
+      x: rand(0,W), y: rand(H*0.2,H),
+      r: rand(1,3.4),
+      vy: rand(-0.18,-0.05),
+      vx: rand(-0.08,0.08),
+      a: rand(0.2,0.8),
+      tw: rand(0,Math.PI*2)
+    };
+  }
+
+  /* --- aurora bands --- */
+  const auroraBands = [
+    {hue:'rgba(201,182,228,0.16)', off:0, sp:0.00013, amp:80},
+    {hue:'rgba(155,232,224,0.10)', off:2, sp:0.00009, amp:110},
+    {hue:'rgba(232,180,184,0.10)', off:4, sp:0.00016, amp:60}
+  ];
+
+  let t0 = performance.now();
+  function frame(now){
+    const t = now - t0;
+    const scrollY = window.scrollY;
+    const scrollFrac = scrollY / Math.max(1, (docHeight()-H));
+
+    ctx.clearRect(0,0,W,H);
+
+    /* base gradient — shifts subtly with scroll for depth */
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0, '#0a0e27');
+    g.addColorStop(0.5+scrollFrac*0.15, '#141a3d');
+    g.addColorStop(1, '#0a0e27');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    /* aurora */
+    auroraBands.forEach(b=>{
+      const yOff = Math.sin(t*b.sp + b.off) * b.amp;
+      const rg = ctx.createRadialGradient(W*0.5, H*0.25+yOff, 40, W*0.5, H*0.25+yOff, W*0.75);
+      rg.addColorStop(0, b.hue);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0,0,W,H);
+    });
+
+    /* soft moon glow, upper right, parallax with scroll */
+    const moonX = W*0.84, moonY = 110 - scrollY*0.05;
+    const mg = ctx.createRadialGradient(moonX,moonY,4,moonX,moonY,120);
+    mg.addColorStop(0,'rgba(253,246,240,0.55)');
+    mg.addColorStop(0.15,'rgba(253,246,240,0.18)');
+    mg.addColorStop(1,'rgba(253,246,240,0)');
+    ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(moonX,moonY,120,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(253,246,240,0.85)';
+    ctx.beginPath(); ctx.arc(moonX,moonY,15,0,Math.PI*2); ctx.fill();
+
+    /* light rays from moon, gentle rotation */
+    ctx.save();
+    ctx.translate(moonX,moonY);
+    ctx.rotate(t*0.00002);
+    ctx.globalAlpha = 0.05;
+    for(let i=0;i<6;i++){
+      ctx.rotate(Math.PI/3);
+      const rayGrad = ctx.createLinearGradient(0,0,0,400);
+      rayGrad.addColorStop(0,'rgba(253,246,240,0.4)');
+      rayGrad.addColorStop(1,'rgba(253,246,240,0)');
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(-6,0); ctx.lineTo(6,0); ctx.lineTo(60,400); ctx.lineTo(-60,400); ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+
+    /* constellations */
+    ctx.strokeStyle='rgba(155,232,224,0.14)';
+    ctx.lineWidth=0.6;
+    constellations.forEach(pts=>{
+      ctx.beginPath();
+      pts.forEach((p,i)=>{ i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y); });
+      ctx.stroke();
+      pts.forEach(p=>{
+        const a = 0.5+Math.sin(t*0.0015+p.x)*0.4;
+        ctx.beginPath();
+        ctx.fillStyle=`rgba(253,246,240,${Math.max(0.2,a)})`;
+        ctx.arc(p.x,p.y,1.4,0,Math.PI*2);
+        ctx.fill();
+      });
+    });
+
+    /* stars twinkle */
+    stars.forEach(s=>{
+      s.tw += s.sp;
+      const a = 0.25 + Math.abs(Math.sin(s.tw))*0.65;
+      ctx.beginPath();
+      ctx.fillStyle=`rgba(253,246,240,${a})`;
+      ctx.arc(s.x, (s.y + scrollY*0.02) % H, s.r, 0, Math.PI*2);
+      ctx.fill();
+    });
+
+    /* drifting particles: sparks / fireflies / tiny hearts */
+    particles.forEach(p=>{
+      p.x += p.vx; p.y += p.vy; p.tw += 0.02;
+      if(p.y < -10){ Object.assign(p, spawnParticle(), {y:H+10}); }
+      const flick = p.kind==='firefly' ? (0.4+Math.abs(Math.sin(p.tw))*0.6) : 1;
+      ctx.globalAlpha = p.a * flick;
+      if(p.kind==='heart'){
+        drawTinyHeart(ctx, p.x, p.y, p.r*2.2, 'rgba(255,193,204,0.8)');
+      } else if(p.kind==='firefly'){
+        ctx.fillStyle='rgba(224,192,151,0.9)';
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+      } else {
+        ctx.fillStyle='rgba(201,182,228,0.85)';
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r*0.8,0,Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    });
+
+    /* mouse / touch glow */
+    if(mouse.active){
+      const mg2 = ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,140);
+      mg2.addColorStop(0,'rgba(232,180,184,0.10)');
+      mg2.addColorStop(1,'rgba(232,180,184,0)');
+      ctx.fillStyle=mg2;
+      ctx.beginPath(); ctx.arc(mouse.x,mouse.y,140,0,Math.PI*2); ctx.fill();
+    }
+
+    /* fog */
+    ctx.globalAlpha = 0.05;
+    ctx.fillStyle = '#c9b6e4';
+    ctx.beginPath();
+    ctx.ellipse(W*0.3 + Math.sin(t*0.00005)*40, H*0.85, W*0.5, 60, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function drawTinyHeart(ctx,x,y,size,color){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(size/16, size/16);
+    ctx.beginPath();
+    ctx.moveTo(0,4);
+    ctx.bezierCurveTo(0,-2,-8,-2,-8,4);
+    ctx.bezierCurveTo(-8,9,0,13,0,16);
+    ctx.bezierCurveTo(0,13,8,9,8,4);
+    ctx.bezierCurveTo(8,-2,0,-2,0,4);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+  window.drawTinyHeart = drawTinyHeart;
+})();
+</script>
+<script>
+/* ============================================================
+   MEMORY SKY — 40 emotional messages, tap a star
+   ============================================================ */
+const memoryMessages = [
+  "Some people become home without ever living together.",
+  "You made ordinary days unforgettable.",
+  "You mattered more than you ever knew.",
+  "I smiled because of you more times than you know.",
+  "You changed something inside me, quietly, for good.",
+  "If memories had stars, this sky would never end.",
+  "I'll always be thankful our paths crossed.",
+  "I still wish happiness for you, wherever you are.",
+  "No goodbye can erase genuine gratitude.",
+  "The universe sometimes writes beautiful chapters, even if they aren't forever.",
+  "Even brief things can leave a lasting warmth.",
+  "You taught me that caring doesn't need a reason.",
+  "Some conversations felt like sunlight on a slow afternoon.",
+  "I never needed you to stay to be grateful you came.",
+  "Certain people just make the air feel lighter.",
+  "You were a soft chapter in a busy year.",
+  "I hope wherever you are tonight, you're smiling.",
+  "Not every story needs an ending to matter.",
+  "You gave me proof that kindness still exists quietly, everywhere.",
+  "I kept some memories not to hold on, but to be thankful.",
+  "You were never a maybe to me. You were a certainty of the heart.",
+  "There's a kind of love that asks for nothing, and this was it.",
+  "I hope your laugh still sounds the same.",
+  "You made me a little more patient, a little more gentle.",
+  "Some people leave fingerprints on your thinking, not just your memory.",
+  "I never needed forever to know something was real.",
+  "You were the calm in a few very loud years.",
+  "Thank you for the version of me I became, knowing you.",
+  "I hope someone treats you as gently as you deserve.",
+  "Distance doesn't erase what was genuinely felt.",
+  "You were proof that good people still exist in ordinary places.",
+  "I never counted the days. I just noticed they were better with you in them.",
+  "Some feelings don't need permission to be real.",
+  "You are, and always will be, a gentle memory.",
+  "I hope life hands you every soft, quiet joy you deserve.",
+  "Some stars only shine for a while, and that's still enough.",
+  "I'm grateful, not because it lasted, but because it happened.",
+  "You didn't have to try. You just had to be yourself.",
+  "Wherever your story goes next, I hope it's beautiful.",
+  "Thank you for letting me care about you, even quietly."
+];
+
+(function memorySky(){
+  const canvas = $('#skyCanvas');
+  const ctx = canvas.getContext('2d');
+  const wrap = $('.sky-wrap');
+  const msgEl = $('#skyMsg');
+  let W,H,DPR = Math.min(window.devicePixelRatio||1,2);
+  let skyStars = [];
+
+  function size(){
+    W = wrap.offsetWidth; H = wrap.offsetHeight;
+    canvas.width = W*DPR; canvas.height = H*DPR;
+    canvas.style.width = W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    buildStars();
+  }
+  function buildStars(){
+    skyStars = memoryMessages.map((msg,i)=>({
+      x: rand(20, W-20), y: rand(20, H-20),
+      r: rand(1.6,3.2), tw: rand(0,Math.PI*2), sp: rand(0.01,0.03),
+      msg, pulse: 0
+    }));
+  }
+  window.addEventListener('resize', size);
+  new ResizeObserver(size).observe(wrap);
+  size();
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    skyStars.forEach(s=>{
+      s.tw += s.sp;
+      if(s.pulse>0) s.pulse -= 0.02;
+      const baseA = 0.4 + Math.abs(Math.sin(s.tw))*0.5;
+      const r = s.r + Math.max(0,s.pulse)*6;
+      const glow = ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*4);
+      glow.addColorStop(0, `rgba(253,246,240,${baseA*0.6+s.pulse})`);
+      glow.addColorStop(1, 'rgba(253,246,240,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(s.x,s.y,r*4,0,Math.PI*2); ctx.fill();
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(255,255,255,${baseA})`;
+      ctx.arc(s.x,s.y,r,0,Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function pickStarAt(x,y){
+    let best=null, bestD=22;
+    skyStars.forEach(s=>{
+      const d = Math.hypot(s.x-x, s.y-y);
+      if(d<bestD){ bestD=d; best=s; }
+    });
+    return best;
+  }
+  function showMessage(text){
+    msgEl.textContent = text;
+    msgEl.classList.remove('show');
+    void msgEl.offsetWidth;
+    msgEl.classList.add('show');
+  }
+  function handleTap(clientX, clientY){
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left, y = clientY - rect.top;
+    let s = pickStarAt(x,y);
+    if(!s) s = skyStars[Math.floor(rand(0,skyStars.length))];
+    s.pulse = 1;
+    showMessage(s.msg);
+  }
+  canvas.addEventListener('click', e=> handleTap(e.clientX, e.clientY));
+  canvas.addEventListener('touchstart', e=>{
+    if(e.touches[0]) handleTap(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:true});
+})();
+</script>
+<script>
+/* ============================================================
+   HEART OF PARTICLES → GENTLY BREAKS INTO TWO BIRDS
+   Triggered once when section scrolls into view.
+   ============================================================ */
+(function heartAnim(){
+  const canvas = $('#heartCanvas');
+  const ctx = canvas.getContext('2d');
+  let W,H,DPR = Math.min(window.devicePixelRatio||1,2);
+  function size(){
+    W = canvas.offsetWidth; H = canvas.offsetHeight;
+    canvas.width = W*DPR; canvas.height = H*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', size); size();
+
+  function heartPoint(t, scale, cx, cy){
+    // parametric heart curve
+    const x = 16*Math.pow(Math.sin(t),3);
+    const y = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
+    return { x: cx + x*scale, y: cy - y*scale };
+  }
+
+  const N = 220;
+  let particles = [];
+  let phase = 'gather'; // gather -> beat -> break -> fly
+  let phaseT = 0;
+  let started = false;
+
+  function initParticles(){
+    const cx=W/2, cy=H/2, scale=Math.min(W,H)/34;
+    particles = Array.from({length:N},(_,i)=>{
+      const t = (i/N)*Math.PI*2;
+      const target = heartPoint(t, scale, cx, cy);
+      return {
+        x: rand(0,W), y: rand(0,H),
+        tx: target.x, ty: target.y,
+        baseTx: target.x, baseTy: target.y,
+        vx:0, vy:0,
+        angle: t,
+        r: rand(1.4,2.6),
+        bird: i < N/2 ? 'L' : 'R',
+        hue: rand(0,1)
+      };
+    });
+  }
+
+  function drawBird(ctx,x,y,wingPhase,dir,alpha){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(dir,1);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = 'rgba(253,246,240,0.85)';
+    ctx.lineWidth = 1.4;
+    const flap = Math.sin(wingPhase)*10;
+    ctx.beginPath();
+    ctx.moveTo(-10,0+flap*0.4); ctx.quadraticCurveTo(-4,-6-flap,0,0);
+    ctx.quadraticCurveTo(4,-6-flap,10,0+flap*0.4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  let t0=performance.now();
+  function frame(now){
+    const dt = Math.min(32, now-t0); t0=now;
+    ctx.clearRect(0,0,W,H);
+    const cx=W/2, cy=H/2;
+
+    if(phase==='gather' || phase==='beat'){
+      const beat = phase==='beat' ? 1+Math.sin(phaseT*0.006)*0.06 : 1;
+      particles.forEach(p=>{
+        const tx = cx + (p.baseTx-cx)*beat;
+        const ty = cy + (p.baseTy-cy)*beat;
+        p.x += (tx-p.x)*0.06;
+        p.y += (ty-p.y)*0.06;
+        ctx.beginPath();
+        const glow = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*5);
+        glow.addColorStop(0,'rgba(255,193,204,0.9)');
+        glow.addColorStop(1,'rgba(255,193,204,0)');
+        ctx.fillStyle=glow;
+        ctx.arc(p.x,p.y,p.r*5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='rgba(255,225,230,0.95)';
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+      });
+      phaseT += dt;
+      if(phase==='gather' && phaseT>1400){ phase='beat'; phaseT=0; }
+      if(phase==='beat' && phaseT>3200){
+        phase='break'; phaseT=0;
+        particles.forEach(p=>{
+          const ang = p.bird==='L' ? Math.PI*1.15 : Math.PI*-0.15;
+          p.vx = Math.cos(ang)*rand(0.4,0.9);
+          p.vy = Math.sin(ang)*rand(0.4,0.9) - rand(0.2,0.5);
+        });
+      }
+    } else if(phase==='break'){
+      particles.forEach(p=>{
+        p.x += p.vx*dt*0.06; p.y += p.vy*dt*0.06;
+        p.vy += 0.0006*dt;
+        ctx.globalAlpha = Math.max(0, 1-phaseT/1800);
+        ctx.beginPath();
+        ctx.fillStyle='rgba(255,225,230,0.9)';
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+      phaseT += dt;
+      if(phaseT>1800){
+        phase='fly'; phaseT=0;
+        birds.L = {x:cx-30, y:cy-10, wing:0};
+        birds.R = {x:cx+30, y:cy-10, wing:Math.PI};
+      }
+    } else if(phase==='fly'){
+      phaseT += dt;
+      birds.L.x -= dt*0.09; birds.L.y -= dt*0.02; birds.L.wing += dt*0.012;
+      birds.R.x += dt*0.09; birds.R.y -= dt*0.02; birds.R.wing += dt*0.012;
+      const alpha = Math.min(1, phaseT/500);
+      drawBird(ctx, birds.L.x, birds.L.y, birds.L.wing, 1, alpha);
+      drawBird(ctx, birds.R.x, birds.R.y, birds.R.wing, -1, alpha);
+      if(phaseT>2600) $('#heartCaption').classList.add('show');
+    }
+    requestAnimationFrame(frame);
+  }
+  let birds = {L:null,R:null};
+
+  const heartObserver = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting && !started){
+        started = true;
+        size();
+        initParticles();
+        requestAnimationFrame(frame);
+        heartObserver.disconnect();
+      }
+    });
+  }, {threshold:0.4});
+  heartObserver.observe($('#heartSection'));
+})();
+
+/* ============================================================
+   DUST PARTICLES — Final letter section
+   ============================================================ */
+(function dust(){
+  const canvas = $('#dustCanvas');
+  const ctx = canvas.getContext('2d');
+  const section = $('#finalLetter');
+  let W,H,DPR=Math.min(window.devicePixelRatio||1,2), particles=[];
+  function size(){
+    W = section.offsetWidth; H = section.offsetHeight;
+    canvas.width=W*DPR; canvas.height=H*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', size);
+  new ResizeObserver(size).observe(section);
+  size();
+  const N = prefersReducedMotion ? 12 : 30;
+  for(let i=0;i<N;i++) particles.push({x:rand(0,W),y:rand(0,H),r:rand(0.6,1.8),vy:rand(-0.12,-0.03),vx:rand(-0.05,0.05),a:rand(0.15,0.5)});
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.y<0){p.y=H; p.x=rand(0,W);}
+      ctx.beginPath();
+      ctx.fillStyle=`rgba(224,192,151,${p.a})`;
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* ============================================================
+   RIPPLE MICRO-INTERACTION for buttons
+   ============================================================ */
+function attachRipple(el){
+  el.addEventListener('click', function(e){
+    const rect = el.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    const size = Math.max(rect.width, rect.height);
+    ripple.className='ripple';
+    ripple.style.width = ripple.style.height = size+'px';
+    ripple.style.left = (e.clientX-rect.left-size/2)+'px';
+    ripple.style.top = (e.clientY-rect.top-size/2)+'px';
+    el.style.position = el.style.position || 'relative';
+    el.style.overflow='hidden';
+    el.appendChild(ripple);
+    setTimeout(()=>ripple.remove(), 750);
+  });
+}
+$$('.glow-btn, .glass-btn').forEach(attachRipple);
+
+/* ============================================================
+   MODAL — final message
+   ============================================================ */
+const modalOverlay = $('#modalOverlay');
+$('#openModalBtn').addEventListener('click', ()=>{
+  modalOverlay.classList.add('open');
+});
+$('#closeModalBtn').addEventListener('click', ()=>{
+  modalOverlay.classList.remove('open');
+});
+modalOverlay.addEventListener('click', (e)=>{
+  if(e.target===modalOverlay) modalOverlay.classList.remove('open');
+});
+
+/* ============================================================
+   SEND A SMILE — celebration burst: hearts, stars, fireflies,
+   sparkles, petals, butterflies
+   ============================================================ */
+(function smileFX(){
+  const canvas = $('#fxCanvas');
+  const ctx = canvas.getContext('2d');
+  let W,H,DPR=Math.min(window.devicePixelRatio||1,2), items=[];
+  function size(){
+    W=window.innerWidth; H=window.innerHeight;
+    canvas.width=W*DPR; canvas.height=H*DPR;
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', size); size();
+
+  function spawnBurst(){
+    const kinds = ['heart','star','firefly','sparkle','petal','butterfly'];
+    for(let i=0;i<70;i++){
+      const kind = kinds[Math.floor(rand(0,kinds.length))];
+      items.push({
+        kind,
+        x: rand(W*0.2,W*0.8), y: H+20,
+        vx: rand(-0.5,0.5), vy: rand(-2.6,-1.2),
+        r: rand(3,8), rot: rand(0,Math.PI*2), vr: rand(-0.03,0.03),
+        life: 0, maxLife: rand(160,260),
+        color: [`rgba(255,193,204,`,`rgba(232,180,184,`,`rgba(201,182,228,`,`rgba(224,192,151,`,`rgba(155,232,224,`][Math.floor(rand(0,5))]
+      });
+    }
+  }
+
+  function drawButterfly(ctx,x,y,rot,r,alpha,color){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.globalAlpha=alpha;
+    ctx.fillStyle = color+'0.85)';
+    const flap = Math.sin(rot*4)*0.5+0.6;
+    ctx.beginPath(); ctx.ellipse(-r*0.6,0,r*flap,r*0.7,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(r*0.6,0,r*flap,r*0.7,0,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  function drawPetal(ctx,x,y,rot,r,alpha,color){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.globalAlpha=alpha;
+    ctx.fillStyle = color+'0.8)';
+    ctx.beginPath(); ctx.ellipse(0,0,r,r*0.55,0,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  function drawStar(ctx,x,y,r,alpha,color){
+    ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=color+'0.9)';
+    ctx.beginPath();
+    for(let i=0;i<5;i++){
+      const a = -Math.PI/2 + i*(Math.PI*2/5);
+      const xo = x+Math.cos(a)*r, yo = y+Math.sin(a)*r;
+      i===0 ? ctx.moveTo(xo,yo) : ctx.lineTo(xo,yo);
+      const a2 = a + Math.PI/5;
+      ctx.lineTo(x+Math.cos(a2)*r*0.45, y+Math.sin(a2)*r*0.45);
+    }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  let running = false;
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    items.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life++;
+      const alpha = Math.max(0, 1-p.life/p.maxLife);
+      if(p.kind==='heart') window.drawTinyHeart(ctx,p.x,p.y,p.r*2, p.color+alpha+')');
+      else if(p.kind==='star') drawStar(ctx,p.x,p.y,p.r,alpha,p.color);
+      else if(p.kind==='firefly'){ ctx.globalAlpha=alpha; ctx.fillStyle=p.color+'1)'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*0.6,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; }
+      else if(p.kind==='sparkle'){ ctx.globalAlpha=alpha; ctx.strokeStyle=p.color+'1)'; ctx.lineWidth=1; ctx.beginPath();
+        ctx.moveTo(p.x-p.r,p.y); ctx.lineTo(p.x+p.r,p.y); ctx.moveTo(p.x,p.y-p.r); ctx.lineTo(p.x,p.y+p.r); ctx.stroke(); ctx.globalAlpha=1; }
+      else if(p.kind==='petal') drawPetal(ctx,p.x,p.y,p.rot,p.r,alpha,p.color);
+      else if(p.kind==='butterfly') drawButterfly(ctx,p.x,p.y,p.rot,p.r,alpha,p.color);
+    });
+    items = items.filter(p=>p.life<p.maxLife);
+    if(items.length>0 || running) requestAnimationFrame(frame);
+  }
+
+  $('#smileBtn').addEventListener('click', ()=>{
+    spawnBurst();
+    running = true;
+    requestAnimationFrame(frame);
+    setTimeout(()=>{running=false;}, 300);
+    const resp = $('#smileResponse');
+    resp.classList.add('show');
+    $('.modal-actions').style.opacity='0.5';
+    $('#smileBtn').disabled = true;
+  });
+})();
+</script>
+</body>
+</html>
